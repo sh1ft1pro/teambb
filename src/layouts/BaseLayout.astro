@@ -1,0 +1,190 @@
+---
+import { siteConfig } from '../data/siteConfig';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Team Big Brains (Team BB) — инженерная студия: робототехника, Eurobot, встраиваемые системы и софт.',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'Главная', href: `${base}/` },
+  { label: 'Проекты', href: `${base}/projects` },
+  { label: 'Посты', href: `${base}/posts` },
+  { label: 'Гайды', href: `${base}/guides` },
+  { label: 'Ресурсы', href: `${base}/downloads` },
+  { label: 'Обсуждения', href: `${base}/community` },
+  { label: 'О команде', href: `${base}/about` },
+];
+
+const isActive = (href: string) => {
+  if (href === `${base}/`) {
+    return currentPath === `${base}` || currentPath === `${base}/`;
+  }
+  return currentPath.startsWith(href);
+};
+---
+
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} — {siteConfig.siteName}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link
+      href="https://googleapis.com"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      const savedTheme = localStorage.getItem('teambb-theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+    <style is:global>
+      :root {
+        --bg: #F4F4F5;
+        --surface: #FFFFFF;
+        --surface-hover: #FAFAFA;
+        --border: #E4E4E7;
+        --text-main: #09090B;
+        --text-muted: #52525B;
+      }
+      html.dark {
+        --bg: #0A0A0C;
+        --surface: #121216;
+        --surface-hover: #18181E;
+        --border: #24242C;
+        --text-main: #FAFAFA;
+        --text-muted: #A1A1AA;
+      }
+      body {
+        background-color: var(--bg);
+        color: var(--text-main);
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+    </style>
+  </head>
+  <body class="font-sans min-h-screen flex flex-col antialiased selection:bg-accent selection:text-white">
+    {siteConfig.maintenance.active && (
+      <div class="bg-accent/15 border-b border-accent/60 text-accent text-xs font-bold tracking-wide py-2 px-4 text-center">
+        <span class="inline-flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+          {siteConfig.maintenance.text}
+        </span>
+      </div>
+    )}
+
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href={`${base}/`} class="flex items-center gap-3 shrink-0 group">
+          <span class="px-2.5 py-1 rounded bg-accent text-white font-black text-xs tracking-widest uppercase shadow-[0_0_20px_rgba(239,68,68,0.45)]">
+            BB
+          </span>
+          <div class="leading-none">
+            <div class="text-textMain font-black tracking-tight text-lg uppercase group-hover:text-accent transition-colors">
+              Team <span class="text-accent">BB</span>
+            </div>
+            <div class="text-[10px] font-mono text-textMuted uppercase tracking-widest mt-0.5 hidden sm:block">
+              Big Brains Lab
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1 overflow-x-auto">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              class={`px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
+                isActive(link.href)
+                  ? 'text-accent bg-accent/10 border border-accent/30'
+                  : 'text-textMuted hover:text-textMain hover:bg-surfaceHover'
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            title="Сменить тему"
+            class="px-2.5 py-1.5 rounded bg-bg border border-border text-textMain hover:border-accent text-xs font-bold transition-colors flex items-center gap-1.5"
+          >
+            <span id="theme-icon">☀️</span>
+            <span class="hidden sm:inline" id="theme-label">Светлая</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class={`px-2.5 py-1 rounded text-[11px] font-bold uppercase whitespace-nowrap ${
+              isActive(link.href)
+                ? 'bg-accent text-white'
+                : 'bg-bg text-textMuted border border-border'
+            }`}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-surface mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-textMuted">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 bg-accent inline-block"></span>
+          <span>© {new Date().getFullYear()} <strong class="text-textMain">TEAM BIG BRAINS</strong> — Robotics & Software Engineering.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-5 font-semibold uppercase tracking-wider text-[11px]">
+          <a href={`${base}/projects`} class="hover:text-accent transition-colors">Проекты</a>
+          <a href={`${base}/posts`} class="hover:text-accent transition-colors">Посты</a>
+          <a href={`${base}/guides`} class="hover:text-accent transition-colors">Гайды</a>
+          <a href={`${base}/downloads`} class="hover:text-accent transition-colors">Ресурсы</a>
+          <a href={`${base}/community`} class="hover:text-accent transition-colors">Обсуждения</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function updateThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (themeIcon) themeIcon.textContent = isDark ? '☀️' : '🌙';
+        if (themeLabel) themeLabel.textContent = isDark ? 'Светлая' : 'Тёмная';
+      }
+
+      updateThemeUI();
+
+      themeBtn?.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('teambb-theme', isDark ? 'dark' : 'light');
+        updateThemeUI();
+      });
+    </script>
+  </body>
+</html>
