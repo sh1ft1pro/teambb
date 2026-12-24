@@ -11,9 +11,9 @@ export default {
         border: 'var(--border)',
         textMain: 'var(--text-main)',
         textMuted: 'var(--text-muted)',
-        accent: '#F59E0B',
-        accentHover: '#D97706',
-        cyanAccent: '#06B6D4',
+        accent: '#EF4444',
+        accentHover: '#DC2626',
+        cyanAccent: '#F87171',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
