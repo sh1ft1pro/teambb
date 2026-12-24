@@ -1,3 +1,193 @@
-const featuredProjects = (await getCollection('projects')).sort(
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allNews = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const allGuides = (await getCollection('guides')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const allProjects = (await getCollection('projects')).sort(
   (a, b) => b.data.priority - a.data.priority
 );
+
+const latestPosts = allNews.slice(0, 4);
+const latestGuides = allGuides.slice(0, 3);
+const featuredProjects = allProjects.slice(0, 3);
+---
+
+<BaseLayout title="Главная">
+  <!-- HERO-БЛОК В СТИЛЕ VALVE -->
+  <section class="border-b border-border pb-12 mb-12">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-accent/10 border border-accent/30 text-accent font-mono text-xs font-bold uppercase tracking-wider mb-6">
+      <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+      Robotics & Software Engineering
+    </div>
+
+    <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-textMain uppercase leading-[1.05] max-w-4xl">
+      Мы проектируем <span class="text-accent">роботов</span>, электронику и <span class="text-accent">код</span>, которые работают.
+    </h1>
+
+    <p class="text-base sm:text-lg text-textMuted max-w-2xl mt-5 leading-relaxed">
+      {siteConfig.profile.bio}
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3 mt-8">
+      <a
+        href={`${base}/projects`}
+        class="px-6 py-3 rounded bg-accent hover:bg-accentHover text-white text-xs font-black uppercase tracking-widest transition-colors"
+      >
+        Официальные проекты →
+      </a>
+      <a
+        href={`${base}/about`}
+        class="px-6 py-3 rounded bg-surface border border-border hover:border-accent text-textMain text-xs font-black uppercase tracking-widest transition-colors"
+      >
+        О команде Team BB
+      </a>
+    </div>
+  </section>
+
+  <!-- ВИТРИНА ПРОЕКТОВ ИЗ КОЛЛЕКЦИИ -->
+  <section class="mb-14">
+    <div class="flex items-end justify-between mb-6">
+      <div>
+        <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">01 // Разработки</div>
+        <h2 class="text-2xl font-black uppercase tracking-tight text-textMain">Официальные проекты</h2>
+      </div>
+      <a href={`${base}/projects`} class="text-xs font-bold uppercase tracking-wider text-accent hover:underline">
+        Все проекты →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {featuredProjects.length > 0 ? featuredProjects.map((project) => (
+        <article class="bg-surface border border-border hover:border-accent rounded-lg overflow-hidden flex flex-col justify-between transition-all group">
+          <div>
+            {project.data.cover && (
+              <img
+                src={project.data.cover}
+                alt={project.data.title}
+                class="w-full h-40 object-cover border-b border-border"
+              />
+            )}
+            <div class="p-6">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-[11px] font-mono font-bold text-accent uppercase">{project.data.badge}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-bg border border-border text-textMuted">
+                  {project.data.status}
+                </span>
+              </div>
+
+              <h3 class="text-xl font-black text-textMain group-hover:text-accent transition-colors mb-2">
+                {project.data.title}
+              </h3>
+              <p class="text-xs text-textMuted leading-relaxed mb-5">
+                {project.data.summary}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              {project.data.stack.map((tech) => (
+                <span class="px-2 py-0.5 rounded bg-bg border border-border font-mono text-[10px] text-textMain">
+                  {tech}
+                </span>
+              ))}
+            </div>
+            <a
+              href={`${base}/projects/${project.slug}`}
+              class="inline-flex items-center text-xs font-black uppercase tracking-wider text-textMain group-hover:text-accent transition-colors"
+            >
+              Документация и файлы →
+            </a>
+          </div>
+        </article>
+      )) : (
+        <div class="col-span-full bg-surface border border-border rounded-lg p-6 text-sm text-textMuted">
+          Проектов пока нет. Добавь первый проект через панель публикации или в <code>src/content/projects/</code>.
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- ПОСЛЕДНИЕ ПОСТЫ И ГАЙДЫ -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Лента постов (2 колонки) -->
+    <div class="lg:col-span-2">
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">02 // Девлоги</div>
+          <h2 class="text-2xl font-black uppercase tracking-tight text-textMain">Последние посты</h2>
+        </div>
+        <a href={`${base}/posts`} class="text-xs font-bold uppercase tracking-wider text-accent hover:underline">
+          Все посты →
+        </a>
+      </div>
+
+      <div class="space-y-3">
+        {latestPosts.length > 0 ? latestPosts.map((post) => (
+          <a
+            href={`${base}/news/${post.slug}`}
+            class="block bg-surface border border-border hover:border-accent rounded-lg p-5 transition-colors group"
+          >
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-accent/15 text-accent">
+                {post.data.tags[0] || '#Девлог'}
+              </span>
+              <span class="text-xs font-mono text-textMuted ml-auto">
+                {post.data.date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' })}
+              </span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-textMain group-hover:text-accent transition-colors">
+              {post.data.title}
+            </h3>
+            {post.data.summary && (
+              <p class="text-xs text-textMuted mt-1.5 line-clamp-2">{post.data.summary}</p>
+            )}
+          </a>
+        )) : (
+          <div class="bg-surface border border-border rounded-lg p-6 text-sm text-textMuted">
+            Постов пока нет. Добавь первую запись через панель публикации или в <code>src/content/news/</code>.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- База знаний (1 колонка) -->
+    <div>
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">03 // Документация</div>
+          <h2 class="text-2xl font-black uppercase tracking-tight text-textMain">Гайды</h2>
+        </div>
+        <a href={`${base}/guides`} class="text-xs font-bold uppercase tracking-wider text-accent hover:underline">
+          Все →
+        </a>
+      </div>
+
+      <div class="space-y-3">
+        {latestGuides.length > 0 ? latestGuides.map((guide) => (
+          <a
+            href={`${base}/guides`}
+            class="block bg-surface border border-border hover:border-accent rounded-lg p-4 transition-colors group"
+          >
+            <div class="text-[11px] font-mono font-bold text-accent mb-1">{guide.data.map}</div>
+            <h3 class="text-sm font-extrabold text-textMain group-hover:text-accent transition-colors leading-snug">
+              {guide.data.title}
+            </h3>
+          </a>
+        )) : (
+          <div class="bg-surface border border-border rounded-lg p-5 text-xs text-textMuted">
+            Гайдов пока нет. Добавь первый материал в <code>src/content/guides/</code>.
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
