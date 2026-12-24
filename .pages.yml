@@ -30,7 +30,7 @@ content:
       - { name: gallery, label: Дополнительные фото, type: image, options: { media: images, multiple: true } }
       - { name: downloadZip, label: ZIP-архив для скачивания, type: file, options: { media: files } }
       - { name: repoUrl, label: Ссылка на репозиторий GitHub, type: string }
-      - { name: body, label: Подробная документация проекта, type: rich-text }
+      - { name: body, label: Подробная документация проекта, type: rich-text, options: { media: images } }
 
   - name: news
     label: Посты и девлоги
@@ -49,7 +49,7 @@ content:
       - { name: hypeScore, label: "Важность (1-100)", type: number, default: 50 }
       - { name: summary, label: Краткое описание, type: text }
       - { name: image, label: Обложка, type: image, options: { media: images } }
-      - { name: body, label: Текст поста, type: rich-text }
+      - { name: body, label: Текст поста, type: rich-text, options: { media: images } }
 
   - name: guides
     label: Гайды и документация
@@ -69,7 +69,7 @@ content:
       - { name: hypeScore, label: "Рейтинг интересного", type: number, default: 50 }
       - { name: date, label: Дата, type: date, required: true }
       - { name: summary, label: Краткое описание, type: text }
-      - { name: body, label: Текст гайда, type: rich-text }
+      - { name: body, label: Текст гайда, type: rich-text, options: { media: images } }
 
   - name: downloads
     label: Ресурсы и файлы
