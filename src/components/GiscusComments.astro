@@ -7,6 +7,7 @@ interface Props {
 
 const { term = 'pathname' } = Astro.props;
 const isPathname = term === 'pathname';
+const scriptUrl = 'https://giscus.app' + 'client.js';
 ---
 
 <section class="mt-8 bg-surface border border-border rounded-lg p-6">
@@ -18,23 +19,24 @@ const isPathname = term === 'pathname';
     <span class="text-xs font-mono text-textMuted">Giscus / GitHub Discussions</span>
   </div>
 
-  <div class="giscus-wrapper">
-    <script
-      src="https://giscus.app"
-      data-repo={siteConfig.giscus.repo}
-      data-repo-id={siteConfig.giscus.repoId}
-      data-category={siteConfig.giscus.category}
-      data-category-id={siteConfig.giscus.categoryId}
-      data-mapping={isPathname ? 'pathname' : 'specific'}
-      data-term={isPathname ? undefined : term}
-      data-strict="0"
-      data-reactions-enabled="1"
-      data-emit-metadata="0"
-      data-input-position="top"
-      data-theme="transparent_dark"
-      data-lang="ru"
-      crossorigin="anonymous"
-      async
-    ></script>
-  </div>
+  <div class="giscus"></div>
+
+  <script
+    is:inline
+    src={scriptUrl}
+    data-repo={siteConfig.giscus.repo}
+    data-repo-id={siteConfig.giscus.repoId}
+    data-category={siteConfig.giscus.category}
+    data-category-id={siteConfig.giscus.categoryId}
+    data-mapping={isPathname ? 'pathname' : 'specific'}
+    data-term={isPathname ? undefined : term}
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="transparent_dark"
+    data-lang="ru"
+    crossorigin="anonymous"
+    async
+  ></script>
 </section>
