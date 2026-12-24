@@ -6,6 +6,7 @@ interface Props {
 }
 
 const { term = 'pathname' } = Astro.props;
+const isPathname = term === 'pathname';
 ---
 
 <section class="mt-8 bg-surface border border-border rounded-lg p-6">
@@ -24,7 +25,8 @@ const { term = 'pathname' } = Astro.props;
       data-repo-id={siteConfig.giscus.repoId}
       data-category={siteConfig.giscus.category}
       data-category-id={siteConfig.giscus.categoryId}
-      data-mapping={term}
+      data-mapping={isPathname ? 'pathname' : 'specific'}
+      data-term={isPathname ? undefined : term}
       data-strict="0"
       data-reactions-enabled="1"
       data-emit-metadata="0"
