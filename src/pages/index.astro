@@ -1,0 +1,447 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allNews = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const allGuides = (await getCollection('guides')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+// Автовыбор «Новости дня»: самая сенсационная (hypeScore) из свежих
+const sortedByHype = [...allNews].sort(
+  (a, b) => (b.data.hypeScore - a.data.hypeScore) || (b.data.date.valueOf() - a.data.date.valueOf())
+);
+const dayNews = sortedByHype[0];
+
+// Блок «Интересное» (слева под новостью дня)
+const interestingGuides = [...allGuides]
+  .sort((a, b) => b.data.hypeScore - a.data.hypeScore)
+  .slice(0, 4);
+
+// Правая колонка: 4 последних статьи и 4 последних новости
+const latestArticles = allGuides.slice(0, 6);
+const latestNews = allNews.slice(0, 8);
+
+// Стримы: берём самый приоритетный по умолчанию
+const sortedStreams = [...siteConfig.streams.channels].sort((a, b) => b.priority - a.priority);
+const initialChannel = sortedStreams[0]?.channel || siteConfig.streams.mainChannel;
+
+// Собираем все уникальные теги новостей
+const allTags = ['Все', ...Array.from(new Set(allNews.flatMap((n) => n.data.tags)))];
+---
+
+<BaseLayout title="News">
+  <div class="grid grid-cols-1 lg:grid-cols-[290px_1fr_290px] gap-4 items-start">
+    <!-- ================= ЛЕВАЯ КОЛОНКА ================= -->
+    <aside class="space-y-4 order-2 lg:order-1">
+      <!-- Крупный партнёрский блок (поддерживает картинку) -->
+      {siteConfig.adBanner.active && (
+        <a
+          href={siteConfig.adBanner.link}
+          target="_blank"
+          rel="noopener"
+          class="block bg-surface border-2 border-accent/50 rounded-xl overflow-hidden hover:border-accent transition-all shadow-lg group"
+        >
+          {siteConfig.adBanner.image ? (
+            <img
+              src={siteConfig.adBanner.image}
+              alt={siteConfig.adBanner.title}
+              class="w-full h-44 object-cover"
+            />
+          ) : (
+            <div class="h-32 bg-gradient-to-br from-amber-500/20 via-surface to-cyanAccent/20 flex flex-col items-center justify-center p-4 border-b border-border">
+              <span class="text-[10px] font-black uppercase tracking-[0.25em] text-accent mb-1">
+                Партнёрский блок
+              </span>
+              <div class="text-xl font-black text-textMain text-center leading-tight">
+                {siteConfig.adBanner.title}
+              </div>
+            </div>
+          )}
+          <div class="p-4">
+            <p class="text-xs text-textMuted leading-relaxed mb-3">
+              {siteConfig.adBanner.subtitle}
+            </p>
+            <div class="inline-flex items-center px-3 py-1.5 rounded-md bg-accent text-black text-xs font-extrabold group-hover:bg-accentHover transition-colors">
+              {siteConfig.adBanner.cta}
+            </div>
+          </div>
+        </a>
+      )}
+
+      <!-- Автоматическая «Новость дня» -->
+      {dayNews && (
+        <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+          <div class="px-3.5 py-2 border-b border-border bg-bg/60 flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-accent flex items-center gap-1.5">
+              🔥 Новость дня
+            </span>
+            <span class="text-[10px] font-mono text-textMuted">AUTO</span>
+          </div>
+          <a href={`${base}/news/${dayNews.slug}`} class="block group">
+            <div class="aspect-video bg-gradient-to-br from-slate-900 via-bg to-amber-950/60 flex items-center justify-center border-b border-border overflow-hidden">
+              {dayNews.data.image ? (
+                <img src={dayNews.data.image} alt={dayNews.data.title} class="w-full h-full object-cover" />
+              ) : (
+                <div class="text-center p-3">
+                  <div class="text-2xl font-black text-accent tracking-tight">ShiftHQ</div>
+                  <div class="text-[10px] font-mono text-slate-300 mt-1">{dayNews.data.tags[0]}</div>
+                </div>
+              )}
+            </div>
+            <div class="p-3.5">
+              <h2 class="text-sm font-extrabold text-textMain group-hover:text-accent transition-colors leading-snug">
+                {dayNews.data.title}
+              </h2>
+              {dayNews.data.summary && (
+                <p class="text-xs text-textMuted mt-2 line-clamp-3">{dayNews.data.summary}</p>
+              )}
+            </div>
+          </a>
+        </div>
+      )}
+
+      <!-- Блок «Интересное» (самые громкие гайды/статьи) -->
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div class="px-3.5 py-2 border-b border-border bg-bg/60">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-cyanAccent">
+            ⚡ Интересное
+          </h3>
+        </div>
+        <div class="divide-y divide-border">
+          {interestingGuides.length > 0 ? interestingGuides.map((g) => (
+            <a href={`${base}/guides`} class="block p-3 hover:bg-surfaceHover transition-colors group">
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="font-bold text-accent">{g.data.map}</span>
+                <span class="text-textMuted">{g.data.category}</span>
+              </div>
+              <div class="text-xs font-bold text-textMain group-hover:text-cyanAccent transition-colors leading-snug">
+                {g.data.title}
+              </div>
+            </a>
+          )) : (
+            <div class="p-3 text-xs text-textMuted">Пока нет гайдов</div>
+          )}
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= ЦЕНТРАЛЬНАЯ КОЛОНКА ================= -->
+    <section class="space-y-4 order-1 lg:order-2 min-w-0">
+      <!-- Рубильник объявления НАД стримом -->
+      {siteConfig.announcement.active && (
+        <div class="bg-gradient-to-r from-accent/15 via-surface to-cyanAccent/15 border border-accent/50 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-textMain">
+            <span class="px-2 py-0.5 rounded bg-accent text-black text-[10px] font-black uppercase">
+              {siteConfig.announcement.badge}
+            </span>
+            <span>{siteConfig.announcement.text}</span>
+          </div>
+          {siteConfig.announcement.link && (
+            <a href={`${base}${siteConfig.announcement.link}`} class="text-xs font-bold text-accent hover:underline shrink-0">
+              {siteConfig.announcement.linkText}
+            </a>
+          )}
+        </div>
+      )}
+
+      <!-- Стрим + быстрые переключатели ESL, PGL, BLAST и т.д. -->
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div class="px-3.5 py-2 border-b border-border bg-bg/60 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-textMain">
+              LIVE: <span id="active-stream-label" class="text-accent">{initialChannel}</span>
+            </span>
+          </div>
+          <a href={`${base}/live`} class="text-[11px] font-bold text-cyanAccent hover:underline">
+            Все трансляции →
+          </a>
+        </div>
+
+        <div class="aspect-video w-full bg-black">
+          <iframe
+            id="main-twitch-iframe"
+            src={`https://player.twitch.tv/?channel=${initialChannel}&parent=sh1ft1pro.github.io&parent=localhost&muted=true`}
+            class="w-full h-full"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="p-2 flex flex-wrap gap-1.5 bg-bg border-t border-border">
+          {siteConfig.streams.channels.map((s) => (
+            <button
+              type="button"
+              data-channel={s.channel}
+              class="streamer-switch-btn px-3 py-1.5 rounded-md bg-surface border border-border hover:border-accent text-xs font-bold text-textMain flex items-center gap-1.5 transition-colors"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span>{s.name}</span>
+              <span class="text-[10px] text-textMuted hidden sm:inline">({s.label})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Интерактивный опросник в стиле HLTV -->
+      {siteConfig.poll.active && (
+        <div class="bg-surface border border-border rounded-xl p-4 shadow-sm" id="hltv-poll" data-poll-id={siteConfig.poll.id}>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-black uppercase tracking-widest text-cyanAccent">
+              Опрос сообщества
+            </span>
+            <span class="text-[11px] font-mono text-textMuted" id="poll-total-label"></span>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold text-textMain mb-3">
+            {siteConfig.poll.question}
+          </h3>
+          <div class="space-y-2" id="poll-options">
+            {siteConfig.poll.options.map((opt) => (
+              <button
+                type="button"
+                data-opt-id={opt.id}
+                data-base-votes={opt.baseVotes}
+                class="poll-opt-btn w-full text-left relative overflow-hidden rounded-lg border border-border bg-bg p-2.5 hover:border-accent transition-colors"
+              >
+                <div class="poll-bar absolute inset-y-0 left-0 bg-accent/20 transition-all duration-500" style="width: 0%"></div>
+                <div class="relative flex items-center justify-between text-xs font-bold">
+                  <span class="text-textMain">{opt.label}</span>
+                  <span class="poll-pct font-mono text-accent">Голосовать</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- Лента новостей с поиском по тегам и реакциями -->
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div class="p-3.5 border-b border-border bg-bg/60 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="text-xs font-extrabold uppercase tracking-wider text-textMain">
+              Лента новостей
+            </h1>
+            <input
+              id="news-search-input"
+              type="text"
+              placeholder="Поиск по заголовку или тегу..."
+              class="bg-surface border border-border rounded-md px-3 py-1 text-xs text-textMain focus:outline-none focus:border-accent w-full sm:w-56"
+            />
+          </div>
+          <div class="flex flex-wrap gap-1">
+            {allTags.map((tag, idx) => (
+              <button
+                type="button"
+                data-filter={tag}
+                class={`news-filter-btn px-2 py-0.5 rounded text-[11px] font-bold transition-colors ${
+                  idx === 0
+                    ? 'bg-accent text-black'
+                    : 'bg-surface border border-border text-textMuted hover:border-accent'
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="divide-y divide-border" id="news-feed-list">
+          {allNews.length > 0 ? allNews.map((item) => (
+            <div
+              data-tags={item.data.tags.join(',').toLowerCase()}
+              data-title={item.data.title.toLowerCase()}
+              class="news-row flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-surfaceHover transition-colors"
+            >
+              <a href={`${base}/news/${item.slug}`} class="flex items-center gap-2.5 min-w-0 flex-1 group">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/30 shrink-0">
+                  {item.data.tags[0] || '#Новости'}
+                </span>
+                <span class="text-sm text-textMain font-semibold group-hover:text-accent transition-colors truncate">
+                  {item.data.title}
+                </span>
+              </a>
+
+              <div class="flex items-center gap-2 shrink-0 text-[11px] font-mono text-textMuted">
+                <button
+                  type="button"
+                  data-react-id={`like-${item.slug}`}
+                  class="quick-react-btn px-1.5 py-0.5 rounded bg-bg border border-border hover:border-accent text-textMain transition-colors"
+                  title="Оценить"
+                >
+                  🔥 <span class="react-count">0</span>
+                </button>
+                <span class="hidden sm:inline">
+                  {item.data.date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
+                </span>
+              </div>
+            </div>
+          )) : (
+            <div class="p-6 text-center text-sm text-textMuted">
+              Новостей пока нет. Добавь первый файл в <code>src/content/news/</code>.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПРАВАЯ КОЛОНКА ================= -->
+    <aside class="space-y-4 order-3">
+      <!-- Последние статьи (4 штуки) -->
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div class="px-3.5 py-2 border-b border-border bg-bg/60">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-cyanAccent">
+            Последние статьи
+          </h2>
+        </div>
+        <div class="divide-y divide-border">
+          {latestArticles.length > 0 ? latestArticles.map((g) => (
+            <a href={`${base}/guides`} class="block p-3 hover:bg-surfaceHover transition-colors">
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="font-bold text-accent">{g.data.map}</span>
+                <span class="font-mono text-textMuted">
+                  {g.data.date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
+                </span>
+              </div>
+              <div class="text-xs font-bold text-textMain leading-snug line-clamp-2">{g.data.title}</div>
+            </a>
+          )) : (
+            <div class="p-3 text-xs text-textMuted">Пока нет статей</div>
+          )}
+        </div>
+      </div>
+
+      <!-- Последние новости (4 штуки) -->
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div class="px-3.5 py-2 border-b border-border bg-bg/60">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-accent">
+            Последние новости
+          </h2>
+        </div>
+        <div class="divide-y divide-border">
+          {latestNews.length > 0 ? latestNews.map((n) => (
+            <a href={`${base}/news/${n.slug}`} class="block p-3 hover:bg-surfaceHover transition-colors">
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="font-bold text-cyanAccent">{n.data.tags[0]}</span>
+                <span class="font-mono text-textMuted">
+                  {n.data.date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}
+                </span>
+              </div>
+              <div class="text-xs font-bold text-textMain leading-snug line-clamp-2">{n.data.title}</div>
+            </a>
+          )) : (
+            <div class="p-3 text-xs text-textMuted">Пока нет новостей</div>
+          )}
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script is:inline>
+    // 1. Переключение стримов
+    const iframe = document.getElementById('main-twitch-iframe');
+    const activeLabel = document.getElementById('active-stream-label');
+    document.querySelectorAll('.streamer-switch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const channel = btn.getAttribute('data-channel');
+        if (!channel || !iframe) return;
+        const host = window.location.hostname || 'localhost';
+        iframe.src = `https://player.twitch.tv/?channel=${channel}&parent=${host}&parent=sh1ft1pro.github.io&parent=localhost&muted=false`;
+        if (activeLabel) activeLabel.textContent = channel;
+      });
+    });
+
+    // 2. Поиск и фильтр по тегам в новостях
+    const filterBtns = document.querySelectorAll('.news-filter-btn');
+    const searchInput = document.getElementById('news-search-input');
+    const newsRows = document.querySelectorAll('.news-row');
+    let currentTag = 'Все';
+
+    function applyNewsFilter() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      newsRows.forEach((row) => {
+        const tags = row.getAttribute('data-tags') || '';
+        const title = row.getAttribute('data-title') || '';
+        const tagMatch = currentTag === 'Все' || tags.includes(currentTag.toLowerCase());
+        const searchMatch = !q || title.includes(q) || tags.includes(q);
+        row.classList.toggle('hidden', !(tagMatch && searchMatch));
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTag = btn.getAttribute('data-filter') || 'Все';
+        filterBtns.forEach((b) => {
+          b.classList.remove('bg-accent', 'text-black');
+          b.classList.add('bg-surface', 'border', 'border-border', 'text-textMuted');
+        });
+        btn.classList.add('bg-accent', 'text-black');
+        btn.classList.remove('bg-surface', 'border', 'border-border', 'text-textMuted');
+        applyNewsFilter();
+      });
+    });
+    searchInput?.addEventListener('input', applyNewsFilter);
+
+    // 3. Опросник с сохранением голоса в localStorage
+    const pollBox = document.getElementById('hltv-poll');
+    if (pollBox) {
+      const pollId = pollBox.getAttribute('data-poll-id');
+      const optBtns = pollBox.querySelectorAll('.poll-opt-btn');
+      const totalLabel = document.getElementById('poll-total-label');
+      const storageKey = `shifthq-poll-${pollId}`;
+
+      function renderPoll(votedId) {
+        let total = 0;
+        const counts = {};
+        optBtns.forEach((b) => {
+          const id = b.getAttribute('data-opt-id');
+          const base = Number(b.getAttribute('data-base-votes') || 0);
+          counts[id] = base + (id === votedId ? 1 : 0);
+          total += counts[id];
+        });
+        if (totalLabel) totalLabel.textContent = `${total} голосов`;
+        optBtns.forEach((b) => {
+          const id = b.getAttribute('data-opt-id');
+          const pct = total > 0 ? Math.round((counts[id] / total) * 100) : 0;
+          b.querySelector('.poll-bar').style.width = `${pct}%`;
+          b.querySelector('.poll-pct').textContent = `${pct}%`;
+        });
+      }
+
+      const savedVote = localStorage.getItem(storageKey);
+      if (savedVote) renderPoll(savedVote);
+
+      optBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-opt-id');
+          localStorage.setItem(storageKey, id);
+          renderPoll(id);
+        });
+      });
+    }
+
+    // 4. Быстрые реакции под новостями
+    document.querySelectorAll('.quick-react-btn').forEach((btn) => {
+      const id = btn.getAttribute('data-react-id');
+      const countEl = btn.querySelector('.react-count');
+      const key = `shifthq-react-${id}`;
+      let active = localStorage.getItem(key) === '1';
+      if (active && countEl) {
+        countEl.textContent = '1';
+        btn.classList.add('border-accent', 'text-accent');
+      }
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        active = !active;
+        localStorage.setItem(key, active ? '1' : '0');
+        if (countEl) countEl.textContent = active ? '1' : '0';
+        btn.classList.toggle('border-accent', active);
+        btn.classList.toggle('text-accent', active);
+      });
+    });
+  </script>
+</BaseLayout>

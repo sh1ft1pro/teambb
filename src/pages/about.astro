@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+---
+
+<BaseLayout title="О проекте">
+  <div class="max-w-4xl mx-auto space-y-5">
+    <section class="bg-surface border border-border rounded-xl p-6">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-14 h-14 rounded-xl bg-accent text-black font-black text-2xl flex items-center justify-center">
+          SH
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-textMain">{siteConfig.siteName}</h1>
+          <p class="text-sm font-semibold text-cyanAccent">{siteConfig.profile.role}</p>
+        </div>
+      </div>
+      <p class="text-sm text-textMuted leading-relaxed mb-4">
+        {siteConfig.profile.bio}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a href={siteConfig.profile.socials.twitch} target="_blank" rel="noopener" class="px-3.5 py-2 rounded-md bg-bg border border-border hover:border-accent text-xs font-bold text-textMain">Twitch</a>
+        <a href={siteConfig.profile.socials.youtube} target="_blank" rel="noopener" class="px-3.5 py-2 rounded-md bg-bg border border-border hover:border-accent text-xs font-bold text-textMain">YouTube</a>
+        <a href={siteConfig.profile.socials.telegram} target="_blank" rel="noopener" class="px-3.5 py-2 rounded-md bg-bg border border-border hover:border-accent text-xs font-bold text-textMain">Telegram</a>
+        <a href={siteConfig.profile.socials.faceit} target="_blank" rel="noopener" class="px-3.5 py-2 rounded-md bg-bg border border-border hover:border-accent text-xs font-bold text-textMain">FACEIT</a>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-surface border border-border rounded-xl p-5 space-y-2 text-xs">
+        <h2 class="text-sm font-extrabold uppercase text-accent mb-2">Настройки CS2</h2>
+        <div class="flex justify-between"><span class="text-textMuted">Разрешение:</span><span class="font-mono text-textMain">{siteConfig.profile.cs2Settings.resolution}</span></div>
+        <div class="flex justify-between"><span class="text-textMuted">Сенса:</span><span class="font-mono text-textMain">{siteConfig.profile.cs2Settings.sensitivity}</span></div>
+        <div class="flex justify-between"><span class="text-textMuted">Zoom Sens:</span><span class="font-mono text-textMain">{siteConfig.profile.cs2Settings.zoomSensitivity}</span></div>
+        <div class="pt-2">
+          <div class="text-textMuted mb-1">Код прицела:</div>
+          <code class="block bg-bg border border-border rounded p-2 text-cyanAccent font-mono break-all">
+            {siteConfig.profile.cs2Settings.crosshairCode}
+          </code>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-border rounded-xl p-5 space-y-2 text-xs">
+        <h2 class="text-sm font-extrabold uppercase text-accent mb-2">Девайсы</h2>
+        <div class="flex justify-between"><span class="text-textMuted">Мышь:</span><span class="text-textMain">{siteConfig.profile.devices.mouse}</span></div>
+        <div class="flex justify-between"><span class="text-textMuted">Клавиатура:</span><span class="text-textMain">{siteConfig.profile.devices.keyboard}</span></div>
+        <div class="flex justify-between"><span class="text-textMuted">Монитор:</span><span class="text-textMain">{siteConfig.profile.devices.monitor}</span></div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

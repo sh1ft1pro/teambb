@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+
+const sortedStreams = [...siteConfig.streams.channels].sort((a, b) => b.priority - a.priority);
+const activeMain = sortedStreams[0]?.channel || siteConfig.streams.mainChannel;
+---
+
+<BaseLayout title="Live Streams">
+  <div class="mb-4">
+    <h1 class="text-xl font-extrabold text-textMain flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+      Прямые трансляции <span class="text-accent">CS2</span>
+    </h1>
+    <p class="text-xs text-textMuted mt-1">Главный стрим и каналы про-сцены.</p>
+  </div>
+
+  <div class="bg-surface border border-border rounded-xl overflow-hidden mb-6 shadow-sm">
+    <div class="aspect-video w-full bg-black">
+      <iframe
+        id="live-page-iframe"
+        src={`https://player.twitch.tv/?channel=${activeMain}&parent=sh1ft1pro.github.io&parent=localhost&muted=true`}
+        class="w-full h-full"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {sortedStreams.map((streamer) => (
+      <div class="bg-surface border border-border rounded-xl p-4 flex items-center justify-between gap-3 hover:border-accent/60 transition-colors">
+        <div>
+          <div class="text-sm font-bold text-textMain">{streamer.name}</div>
+          <div class="text-xs text-textMuted">{streamer.label}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-channel={streamer.channel}
+            class="live-switch-btn px-2.5 py-1 rounded bg-accent text-black text-[11px] font-bold hover:bg-accentHover transition-colors"
+          >
+            Смотреть тут
+          </button>
+          <a
+            href={`https://twitch.tv/${streamer.channel}`}
+            target="_blank"
+            rel="noopener"
+            class="px-2.5 py-1 rounded bg-bg border border-border hover:border-accent text-[11px] font-bold text-textMain"
+          >
+            Twitch →
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <script is:inline>
+    const iframe = document.getElementById('live-page-iframe');
+    document.querySelectorAll('.live-switch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const channel = btn.getAttribute('data-channel');
+        if (!channel || !iframe) return;
+        const host = window.location.hostname || 'localhost';
+        iframe.src = `https://player.twitch.tv/?channel=${channel}&parent=${host}&parent=sh1ft1pro.github.io&parent=localhost&muted=false`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</BaseLayout>
