@@ -1,8 +1,37 @@
 media:
-  input: public/images
-  output: /teambb/images
+  - name: images
+    label: Картинки и фото
+    input: public/images
+    output: /teambb/images
+  - name: files
+    label: ZIP-архивы и прошивки
+    input: public/files
+    output: /teambb/files
 
 content:
+  - name: projects
+    label: Официальные проекты
+    type: collection
+    path: src/content/projects
+    fields:
+      - { name: title, label: Название проекта, type: string, required: true }
+      - { name: badge, label: Направление (например Robotics / Hardware), type: string, default: "Robotics / Hardware" }
+      - { name: status, label: Статус (Релиз / В разработке), type: string, default: "В активной разработке" }
+      - { name: priority, label: "Приоритет показа (1-100)", type: number, default: 50 }
+      - { name: summary, label: Краткое описание для карточки, type: text, required: true }
+      - name: stack
+        label: Стек технологий
+        type: select
+        options:
+          multiple: true
+          creatable: true
+          values: ["C++", "Python", "Arduino / MCU", "CAD / 3D", "Схемотехника", "TypeScript", "Astro"]
+      - { name: cover, label: Главная фотография, type: image, options: { media: images } }
+      - { name: gallery, label: Дополнительные фото, type: image, options: { media: images, multiple: true } }
+      - { name: downloadZip, label: ZIP-архив для скачивания, type: file, options: { media: files } }
+      - { name: repoUrl, label: Ссылка на репозиторий GitHub, type: string }
+      - { name: body, label: Подробная документация проекта, type: rich-text }
+
   - name: news
     label: Посты и девлоги
     type: collection
@@ -19,7 +48,7 @@ content:
           values: ["#Девлог", "#Eurobot", "#Робототехника", "#Релиз", "#Соревнования"]
       - { name: hypeScore, label: "Важность (1-100)", type: number, default: 50 }
       - { name: summary, label: Краткое описание, type: text }
-      - { name: image, label: Обложка, type: image }
+      - { name: image, label: Обложка, type: image, options: { media: images } }
       - { name: body, label: Текст поста, type: rich-text }
 
   - name: guides
@@ -57,6 +86,6 @@ content:
           multiple: true
           creatable: true
           values: ["#Прошивка", "#3DМодель", "#Схема", "#Софт", "#Бот"]
-      - { name: downloadUrl, label: Ссылка на скачивание / GitHub, type: string, required: true }
+      - { name: downloadUrl, label: Файл или ссылка, type: file, options: { media: files } }
       - { name: date, label: Дата, type: date, required: true }
       - { name: description, label: Описание, type: text }
