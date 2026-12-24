@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+---
+
+<BaseLayout title="Обсуждения">
+  <div class="max-w-4xl mx-auto">
+    <div class="border-b border-border pb-6 mb-6">
+      <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">Team BB // Forum</div>
+      <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-textMain">
+        Обсуждения и вопросы
+      </h1>
+      <p class="text-sm text-textMuted mt-2">
+        Задавайте вопросы по прошивкам, схемам, роботам и софту, предлагайте идеи для новых проектов команды.
+      </p>
+    </div>
+    <GiscusComments term="TeamBB-Community-Chat" />
+  </div>
+</BaseLayout>
