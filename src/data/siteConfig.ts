@@ -1,14 +1,3 @@
-export interface ProjectItem {
-  id: string;
-  name: string;
-  badge: string;
-  status: string;
-  description: string;
-  stack: string[];
-  repoUrl: string;
-  priority: number;
-}
-
 export const siteConfig = {
   siteName: 'Team BB',
   fullName: 'Team Big Brains',
@@ -20,7 +9,7 @@ export const siteConfig = {
     text: 'Обновляем документацию и репозитории Team Big Brains',
   },
 
-  // Верхнее объявление на главной (можно включать во время трансляций Eurobot)
+  // Верхнее объявление на главной
   announcement: {
     active: true,
     badge: 'TEAM BB',
@@ -29,43 +18,7 @@ export const siteConfig = {
     linkText: 'Наши проекты →',
   },
 
-  // Официальные проекты команды (витрина в стиле Valve)
-  projects: {
-    items: [
-      {
-        id: 'rem',
-        name: 'Платформа REM',
-        badge: 'Robotics / Hardware',
-        status: 'В активной разработке',
-        description: 'Модульная робототехническая база с системой датчиков, управлением приводами и телеметрией в реальном времени.',
-        stack: ['C++', 'Arduino / MCU', 'CAD / 3D', 'Схемотехника'],
-        repoUrl: 'https://github.com',
-        priority: 100,
-      },
-      {
-        id: 'robo-rishka',
-        name: 'Робо-ришка (Eurobot)',
-        badge: 'Competition Robot',
-        status: 'Соревновательный прототип',
-        description: 'Автономный робот для выполнения игровых задач на поле: объезд препятствий, захват объектов и точное позиционирование.',
-        stack: ['C++', 'Python', 'Кинематика', 'Лидары / Энкодеры'],
-        repoUrl: 'https://github.com',
-        priority: 95,
-      },
-      {
-        id: 'bb-tools',
-        name: 'Team BB Bots & Utilities',
-        badge: 'Software / Automation',
-        status: 'Релиз v1.0',
-        description: 'Набор программных инструментов, Telegram-ботов для координации команды и утилит для отладки телеметрии.',
-        stack: ['Python', 'TypeScript', 'Astro', 'GitHub Actions'],
-        repoUrl: 'https://github.com',
-        priority: 85,
-      },
-    ] as ProjectItem[],
-  },
-
-  // Профиль команды для страницы «О команде»
+  // Профиль команды для главной и страницы «О команде»
   profile: {
     teamName: 'Team Big Brains (Team BB)',
     role: 'Команда инженеров, программистов и робототехников',
@@ -88,11 +41,11 @@ export const siteConfig = {
     ],
   },
 
-  // Настройки Giscus (комментарии и обсуждения)
+  // Настройки Giscus (комментарии и обсуждения для sh1ft1pro/teambb)
   giscus: {
     repo: 'sh1ft1pro/teambb',
-    repoId: 'R_kgDOVccawQ',
+    repoId: 'R_kgDOWelwzA',
     category: 'Announcements',
-    categoryId: 'DIC_kwDOVccawc4DNutn',
+    categoryId: 'DIC_kwDOWelwzM4DORXb',
   },
 };
