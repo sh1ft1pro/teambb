@@ -1,8 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { siteConfig } from '../data/siteConfig';
 
-const sortedProjects = [...siteConfig.projects.items].sort((a, b) => b.priority - a.priority);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sortedProjects = (await getCollection('projects')).sort(
+  (a, b) => b.data.priority - a.data.priority
+);
 ---
 
 <BaseLayout title="Официальные проекты">
@@ -18,32 +21,35 @@ const sortedProjects = [...siteConfig.projects.items].sort((a, b) => b.priority 
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     {sortedProjects.map((project) => (
-      <article class="bg-surface border border-border hover:border-accent rounded-lg p-6 flex flex-col justify-between gap-6 transition-all">
+      <article class="bg-surface border border-border hover:border-accent rounded-lg overflow-hidden flex flex-col justify-between transition-all">
         <div>
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent/15 text-accent border border-accent/30">
-              {project.badge}
-            </span>
-            <span class="text-xs font-mono text-textMuted">{project.status}</span>
-          </div>
-
-          <h2 class="text-2xl font-black text-textMain mb-3">{project.name}</h2>
-          <p class="text-sm text-textMuted leading-relaxed mb-5">{project.description}</p>
-
-          <div class="flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <span class="px-2.5 py-1 rounded bg-bg border border-border font-mono text-xs text-textMain">
-                {tech}
+          {project.data.cover && (
+            <img src={project.data.cover} alt={project.data.title} class="w-full h-48 object-cover border-b border-border" />
+          )}
+          <div class="p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent/15 text-accent border border-accent/30">
+                {project.data.badge}
               </span>
-            ))}
+              <span class="text-xs font-mono text-textMuted">{project.data.status}</span>
+            </div>
+
+            <h2 class="text-2xl font-black text-textMain mb-3">{project.data.title}</h2>
+            <p class="text-sm text-textMuted leading-relaxed mb-5">{project.data.summary}</p>
+
+            <div class="flex flex-wrap gap-2">
+              {project.data.stack.map((tech) => (
+                <span class="px-2.5 py-1 rounded bg-bg border border-border font-mono text-xs text-textMain">
+                  {tech}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div class="pt-4 border-t border-border">
+        <div class="px-6 pb-6 pt-4 border-t border-border">
           <a
-            href={project.repoUrl}
-            target="_blank"
-            rel="noopener"
+            href={`${base}/projects/${project.slug}`}
             class="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2.5 rounded bg-accent hover:bg-accentHover text-white text-xs font-black uppercase tracking-wider transition-colors"
           >
             Исходный код и документация →
