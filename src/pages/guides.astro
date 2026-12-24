@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const rendered = await Promise.all(
+  guides.map(async (g) => {
+    const { Content } = await g.render();
+    return { ...g, Content };
+  })
+);
+
+const tags = ['Все', ...Array.from(new Set(guides.flatMap((g) => g.data.tags)))];
+---
+
+<BaseLayout title="Гайды">
+  <div class="border-b border-border pb-6 mb-8 space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">Team BB // Knowledge Base</div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-textMain">
+          Гайды и документация
+        </h1>
+      </div>
+      <input
+        id="guides-search"
+        type="text"
+        placeholder="Поиск гайда или тега..."
+        class="bg-surface border border-border rounded px-3.5 py-2 text-xs text-textMain focus:outline-none focus:border-accent w-full sm:w-64"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-1.5">
+      {tags.map((tag, i) => (
+        <button
+          type="button"
+          data-tag={tag}
+          class={`guide-tag-btn px-3 py-1 rounded text-xs font-bold transition-colors ${
+            i === 0 ? 'bg-accent text-white' : 'bg-surface border border-border text-textMuted hover:border-accent'
+          }`}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {rendered.length > 0 ? rendered.map(({ data, Content }) => (
+      <article
+        data-title={data.title.toLowerCase()}
+        data-tags={data.tags.join(',').toLowerCase()}
+        class="guide-card bg-surface border border-border rounded-lg p-6"
+      >
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/15 text-accent">{data.map}</span>
+          {data.tags.map((t) => (
+            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-bg border border-border text-textMuted">{t}</span>
+          ))}
+        </div>
+        <h2 class="text-xl font-black text-textMain mb-3">{data.title}</h2>
+        <div class="prose dark:prose-invert prose-sm max-w-none prose-a:text-accent prose-code:text-accent">
+          <Content />
+        </div>
+      </article>
+    )) : (
+      <div class="col-span-full bg-surface border border-border rounded-lg p-8 text-center text-sm text-textMuted">
+        Гайдов пока нет. Добавь первый туториал в <code>src/content/guides/</code>.
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    const input = document.getElementById('guides-search');
+    const btns = document.querySelectorAll('.guide-tag-btn');
+    const cards = document.querySelectorAll('.guide-card');
+    let activeTag = 'Все';
+
+    function filterGuides() {
+      const q = (input?.value || '').toLowerCase();
+      cards.forEach((c) => {
+        const title = c.getAttribute('data-title') || '';
+        const tags = c.getAttribute('data-tags') || '';
+        const okTag = activeTag === 'Все' || tags.includes(activeTag.toLowerCase());
+        const okQ = !q || title.includes(q) || tags.includes(q);
+        c.classList.toggle('hidden', !(okTag && okQ));
+      });
+    }
+
+    btns.forEach((b) => b.addEventListener('click', () => {
+      activeTag = b.getAttribute('data-tag') || 'Все';
+      btns.forEach((x) => {
+        x.classList.remove('bg-accent', 'text-white');
+        x.classList.add('bg-surface', 'border', 'border-border', 'text-textMuted');
+      });
+      b.classList.add('bg-accent', 'text-white');
+      b.classList.remove('bg-surface', 'border', 'border-border', 'text-textMuted');
+      filterGuides();
+    }));
+    input?.addEventListener('input', filterGuides);
+  </script>
+</BaseLayout>
