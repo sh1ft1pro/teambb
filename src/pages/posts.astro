@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allPosts = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const tags = ['Все', ...Array.from(new Set(allPosts.flatMap((p) => p.data.tags)))];
+---
+
+<BaseLayout title="Посты и девлоги">
+  <div class="border-b border-border pb-6 mb-8 space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">Team BB // Devlogs</div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-textMain">
+          Посты и девлоги
+        </h1>
+      </div>
+      <input
+        id="posts-search"
+        type="text"
+        placeholder="Поиск по заголовку или тегу..."
+        class="bg-surface border border-border rounded px-3.5 py-2 text-xs text-textMain focus:outline-none focus:border-accent w-full sm:w-64"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-1.5">
+      {tags.map((tag, i) => (
+        <button
+          type="button"
+          data-tag={tag}
+          class={`post-tag-btn px-3 py-1 rounded text-xs font-bold transition-colors ${
+            i === 0 ? 'bg-accent text-white' : 'bg-surface border border-border text-textMuted hover:border-accent'
+          }`}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="space-y-4" id="posts-list">
+    {allPosts.length > 0 ? allPosts.map((post) => (
+      <a
+        href={`${base}/news/${post.slug}`}
+        data-title={post.data.title.toLowerCase()}
+        data-tags={post.data.tags.join(',').toLowerCase()}
+        class="post-card block bg-surface border border-border hover:border-accent rounded-lg p-6 transition-all group"
+      >
+        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+          {post.data.tags.map((t) => (
+            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-accent/15 text-accent">
+              {t}
+            </span>
+          ))}
+          <span class="text-xs font-mono text-textMuted ml-auto">
+            {post.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </span>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-black text-textMain group-hover:text-accent transition-colors">
+          {post.data.title}
+        </h2>
+        {post.data.summary && (
+          <p class="text-sm text-textMuted mt-2 leading-relaxed">{post.data.summary}</p>
+        )}
+      </a>
+    )) : (
+      <div class="bg-surface border border-border rounded-lg p-8 text-center text-sm text-textMuted">
+        Постов пока нет. Добавь первый материал через панель публикации или в <code>src/content/news/</code>.
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    const input = document.getElementById('posts-search');
+    const btns = document.querySelectorAll('.post-tag-btn');
+    const cards = document.querySelectorAll('.post-card');
+    let activeTag = 'Все';
+
+    function filterPosts() {
+      const q = (input?.value || '').toLowerCase();
+      cards.forEach((c) => {
+        const title = c.getAttribute('data-title') || '';
+        const tags = c.getAttribute('data-tags') || '';
+        const okTag = activeTag === 'Все' || tags.includes(activeTag.toLowerCase());
+        const okQ = !q || title.includes(q) || tags.includes(q);
+        c.classList.toggle('hidden', !(okTag && okQ));
+      });
+    }
+
+    btns.forEach((b) => b.addEventListener('click', () => {
+      activeTag = b.getAttribute('data-tag') || 'Все';
+      btns.forEach((x) => {
+        x.classList.remove('bg-accent', 'text-white');
+        x.classList.add('bg-surface', 'border', 'border-border', 'text-textMuted');
+      });
+      b.classList.add('bg-accent', 'text-white');
+      b.classList.remove('bg-surface', 'border', 'border-border', 'text-textMuted');
+      filterPosts();
+    }));
+    input?.addEventListener('input', filterPosts);
+  </script>
+</BaseLayout>
