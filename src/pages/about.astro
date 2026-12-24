@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+---
+
+<BaseLayout title="О команде">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <section class="bg-surface border border-border rounded-lg p-6 sm:p-8">
+      <div class="flex items-center gap-4 mb-5">
+        <div class="px-3.5 py-2 rounded bg-accent text-white font-black text-2xl tracking-wider shadow-[0_0_24px_rgba(239,68,68,0.4)]">
+          BB
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black uppercase text-textMain">{siteConfig.profile.teamName}</h1>
+          <p class="text-sm font-mono text-accent">{siteConfig.profile.role}</p>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-textMuted leading-relaxed mb-6">
+        {siteConfig.profile.bio}
+      </p>
+
+      <div class="flex flex-wrap gap-2">
+        <a href={siteConfig.profile.socials.github} target="_blank" rel="noopener" class="px-4 py-2 rounded bg-bg border border-border hover:border-accent text-xs font-bold uppercase text-textMain transition-colors">GitHub</a>
+        <a href={siteConfig.profile.socials.youtube} target="_blank" rel="noopener" class="px-4 py-2 rounded bg-bg border border-border hover:border-accent text-xs font-bold uppercase text-textMain transition-colors">YouTube</a>
+        <a href={siteConfig.profile.socials.telegram} target="_blank" rel="noopener" class="px-4 py-2 rounded bg-bg border border-border hover:border-accent text-xs font-bold uppercase text-textMain transition-colors">Telegram</a>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-surface border border-border rounded-lg p-6 space-y-3 text-xs">
+        <h2 class="text-sm font-black uppercase tracking-wider text-accent mb-3">Инженерный стек</h2>
+        <div><span class="text-textMuted block mb-0.5">Языки:</span><span class="font-mono text-textMain">{siteConfig.profile.techStack.languages}</span></div>
+        <div><span class="text-textMuted block mb-0.5">Железо и МК:</span><span class="font-mono text-textMain">{siteConfig.profile.techStack.hardware}</span></div>
+        <div><span class="text-textMuted block mb-0.5">CAD и производство:</span><span class="font-mono text-textMain">{siteConfig.profile.techStack.cadAndFab}</span></div>
+        <div><span class="text-textMuted block mb-0.5">Софт и веб:</span><span class="font-mono text-textMain">{siteConfig.profile.techStack.software}</span></div>
+      </div>
+
+      <div class="bg-surface border border-border rounded-lg p-6 space-y-3 text-xs">
+        <h2 class="text-sm font-black uppercase tracking-wider text-accent mb-3">Направления работы</h2>
+        <ul class="space-y-2.5 text-textMain">
+          {siteConfig.profile.achievements.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="text-accent font-black">▸</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
