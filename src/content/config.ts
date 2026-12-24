@@ -42,4 +42,20 @@ const downloads = defineCollection({
   }),
 });
 
-export const collections = { news, guides, downloads };
+const projects = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    badge: z.string().default('Robotics / Hardware'),
+    status: z.string().default('В разработке'),
+    summary: z.string(),
+    stack: z.array(z.string()).default([]),
+    cover: z.string().optional(),
+    gallery: z.array(z.string()).default([]),
+    downloadZip: z.string().optional(),
+    repoUrl: z.string().optional(),
+    priority: z.number().default(50),
+  }),
+});
+
+export const collections = { news, guides, downloads, projects };
