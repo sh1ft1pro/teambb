@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+
+const sortedProjects = [...siteConfig.projects.items].sort((a, b) => b.priority - a.priority);
+---
+
+<BaseLayout title="Официальные проекты">
+  <div class="border-b border-border pb-6 mb-8">
+    <div class="text-xs font-mono text-accent uppercase tracking-widest mb-1">Team BB // Portfolio</div>
+    <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-textMain">
+      Официальные проекты
+    </h1>
+    <p class="text-sm text-textMuted mt-2 max-w-2xl">
+      Робототехнические платформы, софт для автоматизации, встраиваемые системы и утилиты, созданные командой Team Big Brains.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {sortedProjects.map((project) => (
+      <article class="bg-surface border border-border hover:border-accent rounded-lg p-6 flex flex-col justify-between gap-6 transition-all">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent/15 text-accent border border-accent/30">
+              {project.badge}
+            </span>
+            <span class="text-xs font-mono text-textMuted">{project.status}</span>
+          </div>
+
+          <h2 class="text-2xl font-black text-textMain mb-3">{project.name}</h2>
+          <p class="text-sm text-textMuted leading-relaxed mb-5">{project.description}</p>
+
+          <div class="flex flex-wrap gap-2">
+            {project.stack.map((tech) => (
+              <span class="px-2.5 py-1 rounded bg-bg border border-border font-mono text-xs text-textMain">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-border">
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2.5 rounded bg-accent hover:bg-accentHover text-white text-xs font-black uppercase tracking-wider transition-colors"
+          >
+            Исходный код и документация →
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
